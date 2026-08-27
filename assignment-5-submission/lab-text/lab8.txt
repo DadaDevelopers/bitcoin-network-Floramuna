@@ -1,0 +1,85 @@
+LAB 8: Observing Consensus Rules
+
+Objective
+
+To observe how Bitcoin Core validates block data and rejects a corrupted block that violates consensus rules.
+
+Commands Executed
+
+1. Loaded the devwallet:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest loadwallet "devwallet"
+
+2. Created a new regtest address:
+
+ADDRESS=$(~/bitcoin/build/bin/bitcoin-cli -regtest -rpcwallet=devwallet getnewaddress)
+
+3. Generated a new block:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest generatetoaddress 1 $ADDRESS
+
+4. Obtained the best block hash:
+
+BLOCK_HASH=$(~/bitcoin/build/bin/bitcoin-cli -regtest getbestblockhash)
+
+5. Checked the blockchain:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getblockchaininfo
+
+6. Inspected the block:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getblock $BLOCK_HASH true
+
+7. Retrieved and saved the raw block:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getblock $BLOCK_HASH 0 > ~/tmp/valid_block.txt
+
+8. Created a corrupted copy and modified one byte:
+
+python3 -c "p='$HOME/tmp/valid_block.txt'; s=open(p).read().strip(); s=s[:20]+('0' if s[20]!='0' else '1')+s[21:]; open('$HOME/tmp/corrupted_block.txt','w').write(s)"
+
+9. Submitted the corrupted block:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest submitblock "$(cat ~/tmp/corrupted_block.txt)"
+
+
+Output/Results Observed
+
+The new block was generated successfully at height:
+
+205
+
+Block hash:
+
+033e21a02af2dca67425fb3317d0f81d5ab0e10809e1d9ef9d3a86d6a77f7aba
+
+Merkle root:
+
+362bc3a0519b835227c88502e8975b119298390b5631cb5524ab0733ed3ca9cf
+
+The raw block was saved successfully to:
+
+~/tmp/valid_block.txt
+
+A copy of the block was created and one hexadecimal byte was modified to produce corrupted block data.
+
+When the corrupted block was submitted, Bitcoin Core returned:
+
+high-hash
+
+This means Bitcoin Core rejected the corrupted block because the modified block header no longer satisfied the required proof-of-work target.
+
+
+Key Insights / Learnings
+
+I learned that Bitcoin Core applies strict consensus validation rules to blocks.
+
+I learned that modifying block data can cause the block to become invalid.
+
+I observed Bitcoin Core rejecting the corrupted block with the error:
+
+high-hash
+
+This demonstrates that invalid blocks are not accepted into the blockchain.
+
+The original blockchain remained unchanged at height 205 after the corrupted block was rejected.

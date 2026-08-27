@@ -1,0 +1,66 @@
+LAB 7: Bloom Filters (BIP37)
+
+Objective
+
+Demonstrate how Bloom Filters can be used for probabilistic transaction matching and understand why BIP37 Bloom Filters have privacy limitations.
+
+Commands Executed
+
+Checked the running Bitcoin Core node:
+~/bitcoin/build/bin/bitcoin-cli -regtest getblockchaininfo
+
+Disabled network activity:
+~/bitcoin/build/bin/bitcoin-cli -regtest setnetworkactive false
+
+Installed the Python Bloom Filter library on Windows:
+python -m pip install pybloom-live
+
+Verified the installation:
+python -c "from pybloom_live import BloomFilter; print('pybloom-live installed successfully')"
+
+Ran the Bloom Filter demonstration:
+python bloom_filter_demo.py
+
+Output/Results Observed
+
+The Python package pybloom-live was successfully installed.
+
+The Bloom Filter demonstration was successfully executed.
+
+Transaction ID added to the Bloom Filter:
+
+3589aa31b9ca2ceb9d822a3af4eeea9ad8de1f7332a1504a194aafcb7996ffa9
+
+Membership Tests
+
+Known TXID: True
+
+Unknown TXID: False
+
+The Bloom Filter generated a bit array and correctly identified the known transaction ID while rejecting the unknown transaction ID in this test.
+
+Errors Encountered and Resolutions
+
+When I initially tried to install pybloom-live on the Linux environment using pip, Python returned an externally-managed-environment error.
+
+I resolved this by installing pybloom-live using Python on Windows inside my assignment workflow.
+
+I initially tried running the script from the wrong directory, which resulted in a "can't open file" error.
+
+I navigated to the assignment-5-submission/code directory and successfully ran:
+
+python bloom_filter_demo.py
+
+Key Insights / Learnings
+
+I learned that Bloom Filters provide probabilistic matching without storing every item directly.
+
+I learned that a known transaction can return True when checked against the filter, while an unknown transaction can return False.
+
+Bloom Filters can produce false positives, meaning an item that was not added may sometimes appear to match.
+
+BIP37 Bloom Filters were used by lightweight Bitcoin clients to request relevant transactions from full nodes.
+
+However, BIP37 Bloom Filters have privacy limitations because clients can reveal information about the addresses or transactions they are interested in.
+
+Modern Bitcoin clients generally use more privacy-preserving methods such as compact block filters defined by BIP157/BIP158.

@@ -1,0 +1,103 @@
+LAB 4: Compact Block Relay (BIP152)
+
+Objective
+
+Observe block propagation between two local Bitcoin regtest nodes and verify that the nodes support compact block relay.
+
+Commands Executed
+
+Checked that both Bitcoin nodes were running:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getpeerinfo | jq '.[].addr'
+
+Connected Node 1 to Node 2:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest addnode 127.0.0.1:18447 onetry
+
+Verified the peer connection:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getpeerinfo | jq '.[].addr'
+
+Checked Node 1 blockchain information:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getblockchaininfo
+
+Created a new mining address:
+
+ADDRESS=$(~/bitcoin/build/bin/bitcoin-cli -regtest -rpcwallet=devwallet getnewaddress)
+
+Mined one block on Node 1:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest generatetoaddress 1 $ADDRESS
+
+Verified that Node 1 reached block 204:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getblockchaininfo
+
+Verified that Node 2 received the same block:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest -datadir=$HOME/bitcoin-node2 -rpcport=18446 getblockchaininfo
+
+Monitored the Bitcoin Core network log for compact block messages:
+
+tail -f "$HOME/.bitcoin/regtest/debug.log" | grep -E 'compact|cmpct|sendcmpct'
+
+Output/Results Observed
+
+Node 1 was successfully connected to Node 2.
+
+The peer connection showed:
+
+"127.0.0.1:18447"
+
+Node 1 blockchain height before mining:
+
+203
+
+After mining one block, Node 1 reached:
+
+204
+
+The mined block hash was:
+
+183411e8337c0b1574059e10f68d1dc3ded03d2f111aad6953453491876c0f74
+
+Node 2 also reached block height:
+
+204
+
+Node 2 had the same best block hash:
+
+183411e8337c0b1574059e10f68d1dc3ded03d2f111aad6953453491876c0f74
+
+This confirmed that the newly mined block propagated successfully from Node 1 to Node 2.
+
+Errors Encountered and Resolutions
+
+I initially checked the peer connection and no peer was displayed.
+
+I connected Node 1 to Node 2 using:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest addnode 127.0.0.1:18447 onetry
+
+After checking again, the peer was successfully displayed as:
+
+"127.0.0.1:18447"
+
+I also initially used "YOUR_BLOCK_HASH" as a placeholder when running getblock. Bitcoin Core returned an error because a valid 64-character block hash was required.
+
+I corrected this by using the actual block hash.
+
+I also used the full Bitcoin Core executable path because bitcoin-cli is not installed globally on my system.
+
+Key Insights / Learnings
+
+I learned that Bitcoin Core supports compact block relay through BIP152.
+
+I learned that compact blocks help reduce the amount of data required when propagating blocks between nodes.
+
+I learned how to connect two local regtest nodes and verify that a newly mined block propagates between them.
+
+I also learned that comparing the block height and best block hash on both nodes can confirm successful block propagation.
+
+The two nodes successfully synchronized at block 204, demonstrating communication and block propagation between the local Bitcoin regtest nodes.

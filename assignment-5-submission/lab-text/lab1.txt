@@ -1,0 +1,72 @@
+LAB 1: Setting Up a Local Bitcoin Network
+
+Commands Executed
+
+1. Started Bitcoin Core in regtest mode:
+~/bitcoin/build/bin/bitcoind -regtest -daemon
+
+2. Created the devwallet:
+~/bitcoin/build/bin/bitcoin-cli -regtest createwallet "devwallet"
+
+3. Created a new address:
+ADDRESS=$(~/bitcoin/build/bin/bitcoin-cli -regtest -rpcwallet=devwallet getnewaddress)
+
+4. Generated 101 blocks:
+~/bitcoin/build/bin/bitcoin-cli -regtest -rpcwallet=devwallet generatetoaddress 101 $ADDRESS
+
+5. Checked the wallet balance:
+~/bitcoin/build/bin/bitcoin-cli -regtest -rpcwallet=devwallet getbalance
+
+6. Checked blockchain information:
+~/bitcoin/build/bin/bitcoin-cli -regtest getblockchaininfo
+
+
+Output/Results Observed
+
+The wallet was successfully created.
+
+The generated Bitcoin regtest address was:
+bcrt1qn29tcv4jw0t0dqg753magdhqyu6m696txjdz84
+
+The wallet balance was:
+50.00000000 BTC
+
+The blockchain was running on:
+regtest
+
+Current block height:
+202
+
+Headers:
+202
+
+Initial block download:
+false
+
+Pruned:
+false
+
+
+Errors Encountered and Resolutions
+
+I initially typed -deamon instead of -daemon when starting Bitcoin Core.
+Bitcoin Core returned an invalid parameter error.
+
+I also initially typed creatwallet instead of createwallet.
+Bitcoin Core returned "Method not found".
+
+I corrected both commands and continued successfully.
+
+I also tried using bitcoin-cli without the full path, but the command was not found.
+I therefore used ~/bitcoin/build/bin/bitcoin-cli.
+
+
+Key Insights / Learnings
+
+I learned how to run Bitcoin Core in regtest mode.
+
+I learned how to create a Bitcoin Core wallet and generate a regtest address.
+
+I also learned how to mine blocks locally and check blockchain information using bitcoin-cli.
+
+Regtest is useful for development because it allows Bitcoin transactions and blocks to be tested without using real Bitcoin.

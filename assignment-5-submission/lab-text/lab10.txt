@@ -1,0 +1,70 @@
+LAB 10: CLEANUP
+===============
+
+Step 1: Stop the Primary Node
+-----------------------------
+
+Command:
+~/bitcoin/build/bin/bitcoin-cli -regtest stop
+
+Output:
+Bitcoin Core stopping
+
+Observation:
+The primary Bitcoin Core regtest node was stopped successfully.
+
+
+Step 2: Stop Node 2
+-------------------
+
+Command:
+~/bitcoin/build/bin/bitcoin-cli -datadir=$HOME/bitcoin-node2 -regtest -rpcport=18446 stop
+
+Output:
+Bitcoin Core stopping
+
+Observation:
+The second regtest node was stopped successfully.
+
+
+Step 3: Verify That All Nodes Are Stopped
+-----------------------------------------
+
+Command:
+ps aux | grep '[b]itcoind'
+
+Expected Output:
+No output
+
+Observation:
+No running bitcoind processes were present, confirming that all Bitcoin
+regtest nodes had been stopped.
+
+
+Step 4: Temporary File Cleanup
+------------------------------
+
+The temporary files created during the labs were kept for assignment
+evidence and documentation.
+
+The following directories were NOT deleted:
+
+~/bitcoin-node2
+~/.bitcoin/regtest
+
+This was intentional so that the blockchain data and lab results could
+still be accessed if needed.
+
+
+Conclusion
+----------
+
+Lab 10 successfully completed the cleanup process.
+
+Both the primary Bitcoin Core regtest node and Node 2 were stopped.
+The blockchain and node data were preserved so that the work completed
+during the previous labs remains available for verification and
+documentation.
+
+The Bitcoin network environment can be recreated or the nodes can be
+started again if additional testing is required.
