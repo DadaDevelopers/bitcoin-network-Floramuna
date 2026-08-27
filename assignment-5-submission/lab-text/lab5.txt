@@ -1,0 +1,94 @@
+LAB 5: Compact Block Filters (BIP157/158)
+
+Objective
+
+Enable the compact block filter index on a Bitcoin regtest node and query a block filter.
+
+Commands Executed
+
+Stopped the first Bitcoin node:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest stop
+
+Confirmed that Node 1 stopped:
+
+ps aux | grep '[b]itcoind'
+
+Started Node 1 with the compact block filter index enabled:
+
+~/bitcoin/build/bin/bitcoind -regtest -blockfilterindex=1 -fallbackfee=0.00001000 -daemon
+
+Verified the blockchain:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getblockchaininfo
+
+Verified that the compact block filter index was enabled and synchronized:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getindexinfo
+
+Retrieved the block hash for block 1:
+
+BLOCK_HASH=$(~/bitcoin/build/bin/bitcoin-cli -regtest getblockhash 1)
+
+Displayed the block hash:
+
+echo $BLOCK_HASH
+
+Retrieved the compact block filter:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getblockfilter $BLOCK_HASH
+
+Verified the filter index again:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getindexinfo
+
+Output/Results Observed
+
+Bitcoin Core was successfully restarted with compact block filters enabled.
+
+The blockchain was running on:
+
+regtest
+
+Current block height:
+
+204
+
+The compact block filter index showed:
+
+"basic block filter index": {
+"synced": true,
+"best_block_height": 204
+}
+
+The block 1 hash was:
+
+37d3250437a89fdca5b678b8b61ca11747b9059778527f2e5d1e440461924ea7
+
+The compact block filter returned:
+
+Filter:
+0138eae0
+
+Filter header:
+db3d66144297b6b6c8342ea0b938701005526e0325eec9cda31dda7fd97e28ba
+
+The filter index remained synchronized at block 204.
+
+Errors Encountered and Resolutions
+
+No errors were encountered while completing Lab 5.
+
+The first Bitcoin node was stopped before restarting it with the compact block filter index enabled. This avoided running two instances using the same data directory.
+
+Key Insights / Learnings
+
+I learned how to enable Bitcoin Core's basic compact block filter index using -blockfilterindex=1.
+
+I learned how to verify that the compact block filter index is synchronized using getindexinfo.
+
+I learned how to retrieve a block hash using getblockhash.
+
+I learned how to retrieve the compact block filter and its filter header using getblockfilter.
+
+BIP157/158 compact block filters allow clients to determine whether blocks may contain relevant transactions without downloading and scanning every full block.

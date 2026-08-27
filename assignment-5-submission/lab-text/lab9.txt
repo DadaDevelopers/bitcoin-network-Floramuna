@@ -1,0 +1,173 @@
+LAB 9: VISUALIZING PEER CONNECTIONS
+
+Step 1: Check Peer Connections
+------------------------------
+
+Command:
+~/bitcoin/build/bin/bitcoin-cli -regtest getpeerinfo | jq '[.[] | {addr, subver, inbound}]'
+
+Initial Output:
+[]
+
+Observation:
+The primary regtest node initially had no active peer connections.
+
+
+Step 2: Enable Network Activity
+--------------------------------
+
+Command:
+~/bitcoin/build/bin/bitcoin-cli -regtest setnetworkactive true
+
+Output:
+true
+
+Observation:
+Network activity was enabled on the primary node.
+
+
+Step 3: Start Node 2
+--------------------
+
+Command:
+~/bitcoin/build/bin/bitcoind -regtest -datadir=$HOME/bitcoin-node2 -port=18447 -rpcport=18446 -daemon
+
+Output:
+Bitcoin Core starting
+
+Observation:
+Node 2 was started successfully using P2P port 18447 and RPC port 18446.
+
+
+Step 4: Verify Node 2 is Listening
+-----------------------------------
+
+Command:
+ss -lntp | grep 18447
+
+Output:
+LISTEN 0      4096         0.0.0.0:18447      0.0.0.0:*    users:(("bitcoind",pid=6467,fd=26))
+LISTEN 0      4096            [::]:18447      [::]:*       users:(("bitcoind",pid=6467,fd=28))
+
+Observation:
+Node 2 was successfully listening for Bitcoin P2P connections on port
+18447.
+
+
+Step 5: Connect to Node 2
+-------------------------
+
+Command:
+~/bitcoin/build/bin/bitcoin-cli -regtest addnode 127.0.0.1:18447 onetry
+
+Observation:
+The primary node successfully initiated a connection to Node 2.
+
+
+Step 6: View Peer Information
+----------------------------
+
+Command:
+~/bitcoin/build/bin/bitcoin-cli -regtest getpeerinfo | jq '[.[] | {addr, subver, inbound}]'
+
+Output:
+[
+  {
+    "addr": "127.0.0.1:18447",
+    "subver": "/Satoshi:30.0.0/",
+    "inbound": false
+  }
+]
+
+Observation:
+The primary node is connected to Node 2 at 127.0.0.1:18447.
+
+The peer is running Bitcoin Core version 30.0.0.
+
+"inbound": false means that the primary node initiated the connection,
+so this is an outbound connection.
+
+
+Step 7: Check Connection Count
+-----------------------------
+
+Command:
+~/bitcoin/build/bin/bitcoin-cli -regtest getconnectioncount
+
+Output:
+1
+
+Observation:
+There is currently one active peer connection.
+
+
+Step 8: Check Network Information
+---------------------------------
+
+Command:
+~/bitcoin/build/bin/bitcoin-cli -regtest getnetworkinfo
+
+Important Output:
+{
+  "version": 300000,
+  "subversion": "/Satoshi:30.0.0/",
+  "protocolversion": 70016,
+  "localservices": "0000000000000c09",
+  "localservicesnames": [
+    "NETWORK",
+    "WITNESS",
+    "NETWORK_LIMITED",
+    "P2P_V2"
+  ],
+  "localrelay": true,
+  "networkactive": true,
+  "connections": 1,
+  "connections_in": 0,
+  "connections_out": 1,
+  "relayfee": 0.00000100,
+  "incrementalfee": 0.00000100
+}
+
+Observation:
+The node has one active connection.
+
+The connection is outbound because:
+
+connections_in = 0
+connections_out = 1
+
+The node supports the following services:
+
+- NETWORK
+- WITNESS
+- NETWORK_LIMITED
+- P2P_V2
+
+
+Conclusion
+----------
+
+Lab 9 successfully demonstrated Bitcoin peer-to-peer networking using
+two local regtest nodes.
+
+The primary node initially had zero connections. After starting Node 2
+on port 18447 and connecting to it using addnode, the peer connection
+was successfully established.
+
+Final peer:
+127.0.0.1:18447
+
+Final connection count:
+1
+
+Connection type:
+Outbound
+
+Bitcoin Core version:
+30.0.0
+
+Protocol version:
+70016
+
+This demonstrates how Bitcoin nodes establish TCP-based P2P connections
+and exchange information with other nodes on the network.

@@ -1,0 +1,93 @@
+LAB 6: Merkle Tree Exploration
+
+Commands Executed
+
+1. Retrieved the best block hash:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getbestblockhash
+
+2. Stored the block hash in a variable:
+
+BLOCK_HASH=$(~/bitcoin/build/bin/bitcoin-cli -regtest getbestblockhash)
+
+3. Displayed the block hash:
+
+echo $BLOCK_HASH
+
+4. Inspected the block details:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getblock $BLOCK_HASH true
+
+5. Retrieved the transaction ID from the block:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest getblock $BLOCK_HASH true | jq -r '.tx[]'
+
+6. Created the Python Merkle verification script:
+
+nano code/merkle_verification.py
+
+7. Ran the Merkle verification script:
+
+python3 code/merkle_verification.py
+
+
+Output/Results Observed
+
+The best block hash was:
+
+183411e8337c0b1574059e10f68d1dc3ded03d2f111aad6953453491876c0f74
+
+The block height was:
+
+204
+
+The block contained:
+
+nTx: 1
+
+The Merkle root was:
+
+56bca2b1782e6d50959253a33f1a85494c9b7944a511ece43f1563c057f88de0
+
+The transaction ID contained in the block was:
+
+56bca2b1782e6d50959253a33f1a85494c9b7944a511ece43f1563c057f88de0
+
+The Python script calculated the following Merkle root:
+
+56bca2b1782e6d50959253a33f1a85494c9b7944a511ece43f1563c057f88de0
+
+The calculated Merkle root matched the Merkle root reported by Bitcoin Core.
+
+
+Errors Encountered and Resolutions
+
+I initially tried to run the Python script from Windows using:
+
+python3 code/merkle_verification.py
+
+Windows returned:
+
+"Python was not found; run without arguments to install from the Microsoft Store..."
+
+The issue was that Python was not available through the Windows command prompt.
+
+I resolved this by running the Python script from the WSL terminal using:
+
+python3 code/merkle_verification.py
+
+Python was available in the WSL environment where I was running my Bitcoin Core development tools.
+
+
+Key Insights / Learnings
+
+I learned that the Merkle root is stored in the Bitcoin block header and represents the transactions included in the block.
+
+I learned how to retrieve the Merkle root using Bitcoin Core's getblock command.
+
+I learned how transaction IDs are used to construct a Merkle tree.
+
+I learned that when a block contains only one transaction, the Merkle root is the transaction ID itself.
+
+I used Python to independently calculate the Merkle root and verified that it matched the value reported by Bitcoin Core.
+

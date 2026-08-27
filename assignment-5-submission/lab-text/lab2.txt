@@ -1,0 +1,162 @@
+LAB 2: Running Multiple Nodes (Simulated Network)
+
+Commands Executed
+
+1. Created a separate data directory for Node 2:
+mkdir -p $HOME/bitcoin-node2
+
+2. Started Node 2 with a separate data directory, P2P port, and RPC port:
+~/bitcoin/build/bin/bitcoind -regtest -datadir=$HOME/bitcoin-node2 -port=18447 -rpcport=18446 -daemon
+
+3. Waited for Node 2 to start:
+sleep 5
+
+4. Checked Node 2 blockchain information:
+~/bitcoin/build/bin/bitcoin-cli -regtest -datadir=$HOME/bitcoin-node2 -rpcport=18446 getblockchaininfo
+
+5. Checked the Bitcoin Core processes:
+ps aux | grep '[b]itcoind'
+
+6. Checked the listening Bitcoin Core ports:
+ss -lntp | grep bitcoind
+
+7. Connected Node 1 to Node 2:
+~/bitcoin/build/bin/bitcoin-cli -regtest addnode 127.0.0.1:18447 onetry
+
+8. Verified the peer connection:
+~/bitcoin/build/bin/bitcoin-cli -regtest getpeerinfo | jq '.[].addr'
+
+
+Output/Results Observed
+
+A separate data directory for Node 2 was successfully created at:
+
+/home/administrator_florence/bitcoin-node2
+
+Node 2 was successfully started using:
+
+P2P port:
+18447
+
+RPC port:
+18446
+
+Node 2 blockchain information showed:
+
+chain:
+regtest
+
+blocks:
+0
+
+headers:
+0
+
+Node 1 was already running with its own regtest blockchain at:
+
+202 blocks
+
+
+The Bitcoin Core processes showed that both Node 1 and Node 2 were
+running simultaneously.
+
+The listening ports confirmed that Node 2 was running on:
+
+127.0.0.1:18446
+
+and:
+
+127.0.0.1:18447
+
+
+The nodes were successfully connected.
+
+Peer verification returned:
+
+"127.0.0.1:18447"
+
+This confirmed that Node 1 successfully established a peer-to-peer
+connection with Node 2.
+
+
+Errors Encountered and Resolutions
+
+I initially attempted to start Node 2 using the ports specified in the
+assignment:
+
+~/bitcoin/build/bin/bitcoind -regtest -datadir=$HOME/bitcoin-node2 -port=18445 -rpcport=18446 -daemon
+
+Bitcoin Core returned a port binding error:
+
+"Unable to bind to 127.0.0.1:18446 on this computer."
+
+The debug.log file was checked using:
+
+tail -40 $HOME/bitcoin-node2/regtest/debug.log
+
+The log showed that Bitcoin Core could not bind to the requested port
+and then shut down.
+
+I also checked the ports using:
+
+ss -lntp | grep -E '18443|18444|18445|18446'
+
+I discovered that port 18445 was already being used by Node 1.
+
+To avoid the port conflict, I changed Node 2's P2P port from 18445 to
+18447 while keeping its RPC port as 18446.
+
+Node 2 then started successfully.
+
+I also made a few command typing errors during the process.
+
+I initially typed:
+
+~/bitcoin/buil/bin/bitcoin-cli
+
+instead of:
+
+~/bitcoin/build/bin/bitcoin-cli
+
+I also accidentally typed:
+
+~bitcoin/build/bin/bitcoin-cli
+
+instead of:
+
+~/bitcoin/build/bin/bitcoin-cli
+
+These resulted in "No such file or directory" errors.
+
+I corrected the path and successfully executed the commands.
+
+
+Key Insights / Learnings
+
+I learned how to run multiple Bitcoin Core nodes on the same computer.
+
+I learned that each node needs its own data directory when running
+multiple independent nodes.
+
+I learned that Bitcoin Core nodes require different ports when running
+on the same machine.
+
+I learned the difference between the RPC port and the P2P port.
+
+The RPC port is used by bitcoin-cli to communicate with a Bitcoin Core
+node, while the P2P port is used for communication between Bitcoin
+nodes.
+
+I learned how to use debug.log to troubleshoot Bitcoin Core startup
+and networking problems.
+
+I also learned how to use the ss command to identify ports being used
+by Bitcoin Core processes.
+
+The original assignment specified port 18445 for Node 2, but this port
+was already being used by Node 1. I therefore used port 18447 for Node
+2's P2P connection.
+
+The successful output:
+
+"127.0.0.1:18447"

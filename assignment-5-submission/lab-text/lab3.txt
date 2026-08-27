@@ -1,0 +1,129 @@
+LAB 3: Transaction Propagation and the Mempool
+
+Commands Executed
+
+1. Started Bitcoin Core in regtest mode with a fallback fee:
+~/bitcoin/build/bin/bitcoind -regtest -fallbackfee=0.00001000 -daemon
+
+2. Checked the blockchain information:
+~/bitcoin/build/bin/bitcoin-cli -regtest getblockchaininfo
+
+3. Checked available wallets:
+~/bitcoin/build/bin/bitcoin-cli -regtest listwallets
+
+4. Loaded the devwallet:
+~/bitcoin/build/bin/bitcoin-cli -regtest loadwallet "devwallet"
+
+5. Checked the wallet balance:
+~/bitcoin/build/bin/bitcoin-cli -regtest -rpcwallet=devwallet getbalance
+
+6. Generated a receiving address:
+RECV_ADDR=$(~/bitcoin/build/bin/bitcoin-cli -regtest -rpcwallet=devwallet getnewaddress)
+
+7. Displayed the receiving address:
+echo $RECV_ADDR
+
+8. Sent 5.0 BTC to the receiving address:
+TXID=$(~/bitcoin/build/bin/bitcoin-cli -regtest -rpcwallet=devwallet sendtoaddress $RECV_ADDR 5.0)
+
+9. Displayed the transaction ID:
+echo $TXID
+
+10. Checked the mempool information:
+~/bitcoin/build/bin/bitcoin-cli -regtest getmempoolinfo
+
+11. Checked the transactions currently in the mempool:
+~/bitcoin/build/bin/bitcoin-cli -regtest getrawmempool | jq '.'
+
+12. Created a new mining address:
+ADDRESS=$(~/bitcoin/build/bin/bitcoin-cli -regtest -rpcwallet=devwallet getnewaddress)
+
+13. Generated one block to confirm the transaction:
+~/bitcoin/build/bin/bitcoin-cli -regtest generatetoaddress 1 $ADDRESS
+
+14. Checked the transaction details:
+~/bitcoin/build/bin/bitcoin-cli -regtest -rpcwallet=devwallet gettransaction 3589aa31b9ca2ceb9d822a3af4eeea9ad8de1f7332a1504a194aafcb7996ffa9
+
+
+Output/Results Observed
+
+Bitcoin Core was successfully started in regtest mode.
+
+The blockchain was running on:
+regtest
+
+Initial block height:
+202
+
+The devwallet was successfully loaded.
+
+Wallet balance before the transaction:
+50.00000000 BTC
+
+The receiving address was:
+bcrt1q0qkdxmjkgy3njx89fyq99wvl3a5vszfyysqx2z
+
+The transaction ID was:
+3589aa31b9ca2ceb9d822a3af4eeea9ad8de1f7332a1504a194aafcb7996ffa9
+
+The transaction successfully entered the mempool.
+
+Mempool size:
+1
+
+The transaction was visible in the raw mempool:
+3589aa31b9ca2ceb9d822a3af4eeea9ad8de1f7332a1504a194aafcb7996ffa9
+
+One block was successfully mined.
+
+The new block hash was:
+3435efb633f54948cd7d69fc823d4003a73e5099bbcad80c09e7b1db1013d16f
+
+The transaction was included in block:
+3435efb633f54948cd7d69fc823d4003a73e5099bbcad80c09e7b1db1013d16f
+
+Block height:
+203
+
+Transaction confirmations:
+1
+
+Transaction amount:
+-5.00000000 BTC
+
+Transaction fee:
+-0.00000141 BTC
+
+
+Errors Encountered and Resolutions
+
+When I first attempted to mine the transaction, I ran:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest generatetoaddress 1 $ADDRESS
+
+Bitcoin Core returned an error because the $ADDRESS variable had not yet been set in the current session.
+
+I corrected this by generating a new address from the devwallet:
+
+ADDRESS=$(~/bitcoin/build/bin/bitcoin-cli -regtest -rpcwallet=devwallet getnewaddress)
+
+I then successfully generated a block using:
+
+~/bitcoin/build/bin/bitcoin-cli -regtest generatetoaddress 1 $ADDRESS
+
+
+Key Insights / Learnings
+
+I learned how Bitcoin transactions are first placed in the mempool before being included in a block.
+
+I learned how to check the number of transactions currently waiting in the mempool.
+
+I learned how to retrieve transaction IDs from the mempool.
+
+I learned that mining a new block removes the transaction from the mempool and confirms it on the blockchain.
+
+I learned how to verify a transaction's confirmation status using gettransaction.
+
+The transaction successfully changed from an unconfirmed mempool transaction to a confirmed transaction with 1 confirmation.
+
+I also learned that shell variables such as $ADDRESS need to be created in the current terminal session before they can be used by another command.
